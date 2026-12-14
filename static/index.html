@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="xuanzhi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jade Bead Studio · 国风拼豆图纸生成器</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root, [data-theme="xuanzhi"] {
+      --bg-paper: #F6F1E7;
+      --bg-panel: #FDFBF7;
+      --bg-subtle: #EDE5D6;
+      --bg-canvas: #E6DDD0;
+      --ink-primary: #26201D;
+      --ink-secondary: #685B52;
+      --ink-muted: #9A8C80;
+      --accent-primary: #B33A2E;
+      --accent-hover: #912B21;
+      --accent-soft: rgba(179, 58, 46, 0.11);
+      --accent-gold: #B8873D;
+      --accent-jade: #2F6F64;
+      --border-ink: rgba(74, 58, 46, 0.16);
+      --border-strong: rgba(74, 58, 46, 0.30);
+      --shadow-paper: 0 4px 20px rgba(45, 32, 22, 0.06);
+      --seal-bg: #B33A2E;
+      --seal-text: #FDFBF7;
+    }
+    [data-theme="ruyao"] {
+      --bg-paper: #EAF0EE;
+      --bg-panel: #F6FAF9;
+      --bg-subtle: #DCE7E4;
+      --bg-canvas: #D3E0DC;
+      --ink-primary: #1D2B2C;
+      --ink-secondary: #4D6466;
+      --ink-muted: #7F9698;
+      --accent-primary: #2B6D6A;
+      --accent-hover: #1E5451;
+      --accent-soft: rgba(43, 109, 106, 0.12);
+      --accent-gold: #A98346;
+      --accent-jade: #3D8074;
+      --border-ink: rgba(29, 43, 44, 0.14);
+      --border-strong: rgba(29, 43, 44, 0.28);
+      --shadow-paper: 0 4px 20px rgba(25, 52, 52, 0.07);
+      --seal-bg: #A9382E;
+      --seal-text: #F6FAF9;
+    }
+    [data-theme="songyan"] {
+      --bg-paper: #17191C;
+      --bg-panel: #202328;
+      --bg-subtle: #2A2E35;
+      --bg-canvas: #121417;
+      --ink-primary: #EDE7DC;
+      --ink-secondary: #B4AB9E;
+      --ink-muted: #7D766D;
+      --accent-primary: #D49B4B;
+      --accent-hover: #E3AE62;
+      --accent-soft: rgba(212, 155, 75, 0.16);
+      --accent-gold: #D49B4B;
+      --accent-jade: #5BA393;
+      --border-ink: rgba(237, 231, 220, 0.12);
+      --border-strong: rgba(237, 231, 220, 0.26);
+      --shadow-paper: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --seal-bg: #B33A2E;
+      --seal-text: #F7EFE5;
+    }
+    [data-theme="gongdeng"] {
+      --bg-paper: #F9F0DF;
+      --bg-panel: #FFFBF2;
+      --bg-subtle: #F1E2C5;
+      --bg-canvas: #EAD6B3;
+      --ink-primary: #301E17;
+      --ink-secondary: #755342;
+      --ink-muted: #A6846F;
+      --accent-primary: #9E2622;
+      --accent-hover: #7D1B18;
+      --accent-soft: rgba(158, 38, 34, 0.11);
+      --accent-gold: #C28928;
+      --accent-jade: #366C5E;
+      --border-ink: rgba(117, 83, 66, 0.18);
+      --border-strong: rgba(117, 83, 66, 0.34);
+      --shadow-paper: 0 4px 20px rgba(72, 40, 22, 0.08);
+      --seal-bg: #9E2622;
+      --seal-text: #FFFBF2;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(184, 135, 61, 0.06) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(179, 58, 46, 0.05) 0%, transparent 45%);
+      overflow-x: hidden;
+    }
+
+    .font-guofeng {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+
+    .paper-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ink);
+      box-shadow: var(--shadow-paper);
+    }
+
+    .guofeng-frame {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-paper);
+    }
+    .guofeng-frame::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid var(--border-ink);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--seal-bg);
+      color: var(--seal-text);
+      font-family: "Songti SC", "STSong", "KaiTi", serif;
+      font-weight: 700;
+      border: 1.5px solid var(--seal-bg);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+      line-height: 1.05;
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+    .seal-stamp.baiwen {
+      background: transparent;
+      color: var(--seal-bg);
+      box-shadow: none;
+      border: 1.5px solid var(--seal-bg);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #FFFDF9;
+      border: 1px solid var(--accent-primary);
+      transition: all 0.16s ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      transition: all 0.16s ease;
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+    .btn-ghost.active, .tool-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .input-gf {
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-gf:focus { border-color: var(--accent-primary); }
+
+    .subtle-bg { background: var(--bg-subtle); }
+    .panel-bg { background: var(--bg-panel); }
+    .border-ink { border-color: var(--border-ink); }
+    .text-ink { color: var(--ink-primary); }
+    .text-ink-2 { color: var(--ink-secondary); }
+    .text-ink-3 { color: var(--ink-muted); }
+    .text-accent { color: var(--accent-primary); }
+    .text-gold { color: var(--accent-gold); }
+    .text-jade { color: var(--accent-jade); }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* Range slider Guofeng accent */
+    input[type="range"] {
+      accent-color: var(--accent-primary);
+    }
+    input[type="checkbox"] {
+      accent-color: var(--accent-primary);
+    }
+
+    .nav-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+      border-bottom: 2px solid var(--accent-primary);
+    }
+
+    .crop-handle {
+      width: 14px; height: 14px;
+      background: var(--accent-primary);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      position: absolute;
+      right: -7px; bottom: -7px;
+      cursor: nwse-resize;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header id="main-header" class="panel-bg border-b border-ink sticky top-0 z-30 select-none">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" id="brand-home-btn">
+        <div class="seal-stamp w-8 h-8 rounded text-xs">宣姬</div>
+        <div class="leading-tight">
+          <div class="font-guofeng font-bold text-base sm:text-lg text-ink flex items-center gap-1.5">
+            <span class="hidden sm:inline">Jade Bead Studio</span>
+            <span class="sm:hidden">Jade</span>
+            <span class="hidden md:inline text-[11px] font-normal px-1.5 py-0.5 rounded subtle-bg text-ink-2">国风拼豆图纸</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Nav -->
+      <nav class="hidden md:flex items-center gap-1 h-full" id="desktop-nav">
+        <button data-nav="home" class="nav-pill h-full px-3.5 text-sm text-ink-2 hover:text-ink transition flex items-center gap-1.5">雅集首页</button>
+        <button data-nav="projects" class="nav-pill h-full px-3.5 text-sm text-ink-2 hover:text-ink transition flex items-center gap-1.5">藏稿阁</button>
+        <button data-nav="converter" class="nav-pill h-full px-3.5 text-sm text-ink-2 hover:text-ink transition flex items-center gap-1.5">画卷转图纸</button>
+        <button data-nav="palettes" class="nav-pill h-full px-3.5 text-sm text-ink-2 hover:text-ink transition flex items-center gap-1.5">丹青色卡</button>
+        <button data-nav="help" class="nav-pill h-full px-3.5 text-sm text-ink-2 hover:text-ink transition flex items-center gap-1.5">雅集指南</button>
+      </nav>
+
+      <!-- Right Personalized Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Theme Switcher -->
+        <div class="relative">
+          <button id="theme-btn" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5" title="切换国风主题皮肤">
+            <span id="theme-dot" class="w-2.5 h-2.5 rounded-full" style="background:var(--accent-primary)"></span>
+            <span id="theme-label" class="hidden sm:inline">宣纸朱砂</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 mt-1.5 w-44 paper-card rounded-xl p-1.5 z-50">
+            <div class="text-[11px] text-ink-3 px-2 py-1 font-medium">国风主题皮肤</div>
+            <button data-set-theme="xuanzhi" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-black/5 flex items-center justify-between">
+              <span>宣纸朱砂（默认）</span><span class="w-3 h-3 rounded-full border border-black/15" style="background:#B33A2E"></span>
+            </button>
+            <button data-set-theme="ruyao" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-black/5 flex items-center justify-between">
+              <span>天青汝窑</span><span class="w-3 h-3 rounded-full border border-black/15" style="background:#2B6D6A"></span>
+            </button>
+            <button data-set-theme="songyan" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-black/5 flex items-center justify-between">
+              <span>松烟墨韵（暗夜）</span><span class="w-3 h-3 rounded-full border border-white/20" style="background:#17191C"></span>
+            </button>
+            <button data-set-theme="gongdeng" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-black/5 flex items-center justify-between">
+              <span>缃绮宫灯</span><span class="w-3 h-3 rounded-full border border-black/15" style="background:#C28928"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sound toggle -->
+        <button id="sound-toggle-btn" class="btn-secondary p-1.5 rounded-lg text-xs" title="落豆雅音开关">
+          <span id="sound-icon">🔇</span>
+        </button>
+
+        <!-- Account / Database Sync -->
+        <div class="relative" id="auth-btn-wrap">
+          <button id="auth-header-btn" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5" title="账号登录与云端同步">
+            <span id="auth-status-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+            <span id="auth-header-label">登录 / 注册</span>
+          </button>
+          <div id="auth-menu" class="hidden absolute right-0 mt-1.5 w-52 paper-card rounded-xl p-2 z-50 space-y-1.5 text-xs">
+            <div class="px-2 py-1 border-b border-ink">
+              <div id="auth-menu-name" class="font-semibold text-ink truncate">未登录</div>
+              <div id="auth-menu-mode" class="text-[11px] text-ink-3 mt-0.5">本地模式</div>
+            </div>
+            <button id="auth-sync-now-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5 text-ink">↻ 立即同步到数据库</button>
+            <button id="auth-logout-btn" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5 text-red-700">退出登录</button>
+          </div>
+        </div>
+
+        <!-- New Project CTA -->
+        <button id="header-new-btn" class="btn-primary px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1">
+          <span>＋</span><span>新建画稿</span>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" class="md:hidden btn-secondary px-2 py-1.5 rounded-lg text-xs">菜单</button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-ink px-3 py-2 flex flex-wrap gap-1.5 panel-bg">
+      <button data-nav="home" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">雅集首页</button>
+      <button data-nav="projects" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">藏稿阁</button>
+      <button data-nav="converter" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">画卷转图纸</button>
+      <button data-nav="palettes" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">丹青色卡</button>
+      <button data-nav="help" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">雅集指南</button>
+    </div>
+  </header>
+
+  <div id="save-warning" role="alert" class="hidden p-3 text-center bg-red-50 text-sm text-red-800">
+    浏览器无法保存最新数据。请先下载备份，再清理存储空间或切换账号。
+    <button id="save-backup" class="underline font-semibold">下载备份</button>
+  </div>
+  <!-- Main Content Area -->
+  <main id="app-root" class="flex-1 flex flex-col"></main>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/45 backdrop-blur-[2px]"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="./js/catalog.js"></script>
+  <script src="./js/editor-core.js"></script>
+  <script src="./js/workspace.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
