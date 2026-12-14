@@ -2077,7 +2077,14 @@
         }
       } else if (ed.tool === 'fill') {
         if (!ed.currentColorId) return showToast('请先选择颜色');
-        if (floodFill(proj, pos.gx, pos.gy, ed.currentColorId)) {
+        const orig = proj.cells[pos.gy * proj.width + pos.gx];
+        if (orig === ed.currentColorId) return;
+        let changed = false;
+        for (const [px, py] of getSymmetricCoords(proj, pos.gx, pos.gy)) {
+          if (proj.cells[py * proj.width + px] !== orig) continue;
+          if (floodFill(proj, px, py, ed.currentColorId)) changed = true;
+        }
+        if (changed) {
           pushHistory(proj);
           playBeadSound('place');
           drawEditorCanvas();
@@ -3070,7 +3077,7 @@
       const counts = {};
       cells.forEach(cid => { if (cid) counts[cid] = (counts[cid] || 0) + 1; });
       const keepIds = Object.keys(counts).filter(id => counts[id] >= cv.denoiseMin);
-      if (keepIds.length >= 2) {
+      if (keepIds.length >= 1) {
         const keepPal = activePal.filter(p => keepIds.includes(p.id));
         const remap = {};
         activePal.forEach(p => {
@@ -3356,7 +3363,14 @@
           for (let i = 0; i < p.cells.length; i++) {
             if (p.cells[i] === src) { p.cells[i] = dst; beadCount++; hit = true; }
           }
-          if (hit) { projCount++; p.updatedAt = Date.now(); }
+          if (hit) {
+            if (p.completedColors) {
+              if (!p.completedColors[src]) delete p.completedColors[dst];
+              delete p.completedColors[src];
+            }
+            projCount++;
+            p.updatedAt = Date.now();
+          }
         });
         if (document.getElementById('gr-disable').checked) {
           const sc = pal.colors.find(c => c.id === src);
