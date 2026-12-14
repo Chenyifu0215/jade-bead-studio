@@ -2183,6 +2183,7 @@
   // ==================== EXPORT MODAL (BLUEPRINT + SEAL + JSON) ====================
   function openExportModal(proj) {
     const stats = computeProjectStats(proj);
+    const live = DB_API.isLiveServer();
     openModal(`
       <h3 class="font-guofeng text-xl font-bold text-ink">导出图纸与落款设置</h3>
       <p class="text-xs text-ink-2 mt-0.5 mb-4">${escapeHtml(proj.name)} · ${proj.width}×${proj.height} 豆 · 共用豆 ${stats.used} 颗（${stats.cmW}×${stats.cmH} cm）</p>
@@ -2210,8 +2211,10 @@
           <div class="text-xs text-ink-2 mt-0.5">按当前渲染模式（圆形拼豆/温润玉豆/像素方块）导出纯净高清成品图</div>
         </button>
         <button id="exp-share" class="w-full text-left p-3.5 rounded-xl border border-ink panel-bg hover:bg-black/5 transition">
-          <div class="font-semibold text-sm text-jade">生成短码分享链接（?sharecode=...）</div>
-          <div class="text-xs text-ink-2 mt-0.5">将当前图纸存入数据库快照并生成 10 位分享码，好友可预览或一键复刻</div>
+          <div class="font-semibold text-sm text-jade">${live ? '生成短码分享链接（?sharecode=...）' : '生成本地分享码'}</div>
+          <div class="text-xs text-ink-2 mt-0.5">${live
+            ? '将当前图纸存入数据库快照并生成 10 位分享码，好友可预览或一键复刻'
+            : '当前为本地单机模式，分享码仅在本机当前浏览器有效。启动后端后，请在好友也能访问的页面上重新生成分享码。'}</div>
         </button>
         <div id="exp-share-result" class="hidden subtle-bg rounded-xl p-3 text-xs space-y-2 border border-ink"></div>
         <button id="exp-json" class="w-full text-left p-3.5 rounded-xl border border-ink panel-bg hover:bg-black/5 transition">
@@ -2251,7 +2254,7 @@
       document.getElementById('exp-share').onclick = async () => {
         try {
           const res = await DB_API.createShare(proj);
-          const fullUrl = DB_API.isLiveServer()
+          const fullUrl = live
             ? (window.location.origin + res.shareUrl)
             : res.shareUrl;
           const box = document.getElementById('exp-share-result');

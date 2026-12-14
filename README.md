@@ -1,6 +1,6 @@
 # Jade Bead Studio
 
-**国风拼豆图纸生成器** —— 把喜欢的画卷变成一颗颗拼豆图纸。支持浏览器直接离线使用，也内置轻量级 **FastAPI + SQLite** 后端，开箱支持账号登录、跨设备同步与短码分享。
+**国风拼豆图纸生成器** —— 把喜欢的画卷变成一颗颗拼豆图纸。支持免安装本地运行（需联网加载样式），也内置轻量级 **FastAPI + SQLite** 后端，开箱支持账号登录、跨设备同步与短码分享。
 
 ## 核心亮点
 
@@ -17,7 +17,7 @@
 
 ### 方式二：启动完整服务（支持账号同步与短码分享）
 
-提前安装 [Python 3.11 或 3.12](https://www.google.com/search?q=https%3A%2F%2Fwww.python.org%2Fdownloads%2F)，在项目根目录打开终端，依次粘贴下面 3 条命令：
+提前安装 [Python 3.11 或 3.12](https://www.python.org/downloads/)，在项目根目录打开终端，依次粘贴下面 3 条命令：
 
 **Windows（PowerShell）**
 
@@ -65,7 +65,7 @@ python3 -m venv .venv
 ├── schema.sql          # SQLite 四表结构（users / palettes / projects / shares）
 ├── requirements.txt    # Python 依赖
 └── static/
-    ├── index.html      # 前端入口（可直接双击离线打开）
+    ├── index.html      # 前端入口，双击即可免安装本地运行（需联网加载样式）
     └── js/
         ├── catalog.js      # 内置传统色卡与示例画稿
         ├── editor-core.js  # CIELAB 配色映射与撤销快照
